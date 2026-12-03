@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Game Library Hub</title>
+    <style>
+      :root {
+        --bg: #04070f;
+        --tx: #f4f7ff;
+        --mu: #9aa9c9;
+        --glass: rgba(255, 255, 255, 0.07);
+        --line: rgba(255, 255, 255, 0.14);
+        --panel: #0c1426;
+        --ps: #0070d1;
+        --ps2: #4cb4ff;
+        --ok: #5fe3a1;
+        --warn: #ffc15a;
+        --bad: #ff6b7a;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not([data-theme="dark"]) {
+          --bg: #e9eff9;
+          --tx: #0b1a38;
+          --mu: #4d6189;
+          --glass: rgba(10, 30, 80, 0.07);
+          --line: rgba(10, 30, 80, 0.18);
+          --panel: #fff;
+        }
+      }
+      :root[data-theme="light"] {
+        --bg: #e9eff9;
+        --tx: #0b1a38;
+        --mu: #4d6189;
+        --glass: rgba(10, 30, 80, 0.07);
+        --line: rgba(10, 30, 80, 0.18);
+        --panel: #fff;
+      }
+      :root[data-theme="dark"] {
+        --bg: #04070f;
+        --tx: #f4f7ff;
+        --mu: #9aa9c9;
+        --glass: rgba(255, 255, 255, 0.07);
+        --line: rgba(255, 255, 255, 0.14);
+        --panel: #0c1426;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--tx);
+        font:
+          15px/1.4 "Segoe UI",
+          "SF Pro Display",
+          system-ui,
+          Roboto,
+          sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      #bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        transition: background 0.6s;
+      }
+      #bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, transparent 0, var(--bg) 78%),
+          radial-gradient(900px 400px at 15% 100%, var(--bg), transparent);
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: env(safe-area-inset-top, 0px);
+        z-index: 30;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 18px 4vw;
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 20;
+      }
+      .tab {
+        background: none;
+        border: 0;
+        color: var(--mu);
+        font-size: 17px;
+        font-weight: 600;
+        padding: 8px 18px;
+        border-radius: 99px;
+        cursor: pointer;
+      }
+      .tab.on {
+        color: var(--tx);
+        background: var(--glass);
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+      .sp {
+        flex: 1;
+      }
+      .clk {
+        color: var(--mu);
+        font-weight: 600;
+        margin: 0 10px;
+      }
+      .btn {
+        background: var(--glass);
+        color: var(--tx);
+        border: 1px solid var(--line);
+        border-radius: 99px;
+        padding: 9px 18px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        backdrop-filter: blur(12px);
+      }
+      .btn:hover,
+      .btn:focus-visible {
+        background: var(--tx);
+        color: var(--bg);
+        outline: 0;
+      }
+      .btn.p {
+        background: var(--tx);
+        color: var(--bg);
+      }
+      .btn.p:hover {
+        background: var(--ps2);
+        color: #001;
+      }
+      .av {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: conic-gradient(var(--ps), var(--ps2), #8b5cf6, var(--ps));
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        color: #fff;
+        margin-left: 8px;
+      }
+      .hero {
+        padding: 6vh 4vw 3vh;
+        min-height: 42vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        max-width: 900px;
+      }
+      .hero small {
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--ps2);
+        font-weight: 700;
+      }
+      .hero h1 {
+        font-size: clamp(34px, 6vw, 68px);
+        line-height: 1.02;
+        margin: 6px 0 12px;
+        font-weight: 800;
+        text-shadow: 0 4px 30px #0009;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .chip {
+        padding: 4px 12px;
+        border-radius: 99px;
+        background: var(--glass);
+        border: 1px solid var(--line);
+        font-size: 13px;
+        backdrop-filter: blur(10px);
+      }
+      .hero .btns {
+        display: flex;
+        gap: 10px;
+      }
+      .rw {
+        padding: 10px 0 6px;
+      }
+      .rw h3 {
+        margin: 0 4vw 6px;
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .rw h3 span {
+        color: var(--mu);
+        font-weight: 500;
+        font-size: 14px;
+        margin-left: 6px;
+      }
+      .strip {
+        display: flex;
+        gap: 18px;
+        overflow-x: auto;
+        padding: 16px 4vw 30px;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+      }
+      .strip::-webkit-scrollbar {
+        display: none;
+      }
+      .t {
+        flex: 0 0 auto;
+        width: 170px;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        scroll-snap-align: start;
+        padding: 0;
+        transition: transform 0.2s;
+      }
+      .cv {
+        height: 170px;
+        border-radius: 18px;
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        font-size: 48px;
+        font-weight: 800;
+        color: #ffffffee;
+        box-shadow: 0 10px 26px #0007;
+        transition: 0.2s;
+      }
+      .cv::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 25% 15%,
+          #ffffff40,
+          transparent 55%
+        );
+      }
+      .cv i {
+        position: absolute;
+        right: -10px;
+        bottom: -22px;
+        font-style: normal;
+        font-size: 110px;
+        opacity: 0.14;
+      }
+      .t:hover,
+      .t:focus-visible {
+        transform: scale(1.1);
+        outline: 0;
+        z-index: 2;
+      }
+      .t:hover .cv,
+      .t:focus-visible .cv {
+        box-shadow:
+          0 0 0 3px var(--tx),
+          0 0 0 7px rgba(76, 180, 255, 0.45),
+          0 18px 40px #000a;
+      }
+      .t b {
+        display: block;
+        margin-top: 10px;
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 0;
+        transition: 0.2s;
+      }
+      .t:hover b,
+      .t:focus-visible b {
+        opacity: 1;
+      }
+      .pb {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        height: 5px;
+        border-radius: 9px;
+        background: #0006;
+      }
+      .pb u {
+        display: block;
+        height: 100%;
+        border-radius: 9px;
+        background: var(--ps2);
+      }
+      .pt {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 99px;
+        background: #000a;
+        color: #fff;
+        letter-spacing: 0.5px;
+      }
+      .lib {
+        padding: 0 4vw 60px;
+      }
+      .fl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 6px 0 18px;
+      }
+      .fl input,
+      .fl select,
+      dialog input,
+      dialog select,
+      dialog textarea {
+        background: var(--glass);
+        border: 1px solid var(--line);
+        color: var(--tx);
+        border-radius: 12px;
+        padding: 9px 14px;
+        font: inherit;
+      }
+      .fl input {
+        flex: 1;
+        min-width: 180px;
+      }
+      option {
+        color: #000;
+      }
+      .chp {
+        padding: 6px 14px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: none;
+        color: var(--mu);
+        cursor: pointer;
+        font: inherit;
+      }
+      .chp.on {
+        background: var(--tx);
+        color: var(--bg);
+        font-weight: 700;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 26px 18px;
+      }
+      .grid .t {
+        width: auto;
+      }
+      .grid .t b {
+        opacity: 1;
+      }
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .stat {
+        background: var(--glass);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 12px 20px;
+        min-width: 120px;
+      }
+      .stat b {
+        font-size: 24px;
+        display: block;
+      }
+      .stat span {
+        color: var(--mu);
+        font-size: 12px;
+      }
+      .empty {
+        color: var(--mu);
+        padding: 40px 4vw;
+      }
+      dialog {
+        background: var(--panel);
+        color: var(--tx);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        max-width: 540px;
+        width: 92%;
+        padding: 22px;
+        box-shadow: 0 30px 80px #000c;
+      }
+      dialog::backdrop {
+        background: rgba(2, 6, 16, 0.75);
+        backdrop-filter: blur(6px);
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--mu);
+        margin: 12px 0 4px;
+      }
+      dialog input,
+      dialog select,
+      dialog textarea {
+        width: 100%;
+      }
+      .r2 {
+        display: flex;
+        gap: 10px;
+      }
+      .r2 > * {
+        flex: 1;
+      }
+      .act {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 18px;
+        gap: 8px;
+      }
+      .note {
+        font-size: 12px;
+        color: var(--mu);
+        line-height: 1.5;
+      }
+      @media (max-width: 600px) {
+        .t {
+          width: 140px;
+        }
+        .cv {
+          height: 140px;
+        }
+        .clk {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bg"></div>
+    <nav>
+      <button class="tab on" id="t_home" onclick="tab('home')">Games</button
+      ><button class="tab" id="t_lib" onclick="tab('lib')">Library</button>
+      <div class="sp"></div>
+      <span class="clk" id="clk"></span>
+      <button class="btn" onclick="im.showModal()">⟳ Sync</button
+      ><button class="btn p" onclick="openEdit()">+ Add</button>
+      <div class="av">P</div>
+    </nav>
+    <div id="home">
+      <div class="hero" id="hero"></div>
+      <div id="rows"></div>
+    </div>
+    <div id="lib" class="lib" hidden>
+      <div class="stats" id="stats"></div>
+      <div class="fl">
+        <input
+          id="q"
+          placeholder="Search library…"
+          oninput="renderLib()"
+        /><select id="gen" onchange="renderLib()"></select
+        ><select id="srt" onchange="renderLib()">
+          <option value="t">A–Z</option>
+          <option value="h">Most played</option>
+          <option value="r">Top rated</option>
+        </select>
+      </div>
+      <div class="fl" id="pc"></div>
+      <div class="fl" id="sc"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <dialog id="ed">
+      <h3 id="edt">Game</h3>
+      <label>Title</label><input id="f_t" />
+      <div class="r2">
+        <div>
+          <label>Platform</label
+          ><select id="f_p"></select>
+        </div>
+        <div>
+          <label>Status</label
+          ><select id="f_s"></select>
+        </div>
+      </div>
+      <div class="r2">
+        <div><label>Category</label><input id="f_g" list="gl" /></div>
+        <div>
+          <label>Hours played</label
+          ><input id="f_h" type="number" min="0" step="0.5" />
+        </div>
+      </div>
+      <div class="r2">
+        <div>
+          <label>Rating (0–10)</label
+          ><input id="f_r" type="number" min="0" max="10" />
+        </div>
+        <div><label>Install path</label><input id="f_i" /></div>
+      </div>
+      <label>Notes</label><textarea id="f_n" rows="3"></textarea
+      ><datalist id="gl"></datalist>
+      <div class="act">
+        <button class="btn" id="delb" onclick="del()" style="color: var(--bad)">
+          Delete</button
+        ><span
+          ><button class="btn" onclick="ed.close()">Cancel</button>
+          <button class="btn p" onclick="save()">Save</button></span
+        >
+      </div>
+    </dialog>
+
+    <dialog id="im">
+      <h3>Sync library</h3>
+      <p class="note">
+        Browsers can’t log in to Steam, Epic, GOG and the rest directly, so
+        syncing uses a small helper script on your PC. Run
+        <b>sync_library.py</b> (included with this app); it reads your installed
+        launchers and writes <b>library.json</b>. Load that file here — new
+        games are added and playtime is updated, no duplicates.
+      </p>
+      <label
+        >Load library.json (or any JSON/CSV: title, platform, genre, status,
+        hours)</label
+      ><input
+        type="file"
+        accept=".json,.csv"
+        onchange="impFile(this.files[0])"
+      />
+      <label
+        >Scan a folder (each sub-folder becomes a game in the platform
+        below)</label
+      ><select id="pp"></select
+      ><input
+        type="file"
+        webkitdirectory
+        onchange="scanDir(this.files)"
+        style="margin-top: 6px"
+      />
+      <label>Paste titles, one per line</label
+      ><textarea id="pt" rows="3"></textarea>
+      <div class="act">
+        <button class="btn" onclick="exportJ()">Export backup</button
+        ><span
+          ><button class="btn" onclick="im.close()">Close</button>
+          <button class="btn p" onclick="paste()">Add pasted</button></span
+        >
+      </div>
+    </dialog>
+
+    <script>
+      const PL = {
+        Steam: "#1b6fa8",
+        "Epic Games": "#555",
+        "Amazon Games": "#f08c00",
+        "Microsoft Store": "#2e9e4f",
+        "Legacy Games": "#8b5a2b",
+        GOG: "#7b3fb0",
+        Stove: "#d6336c",
+        Manual: "#0070d1",
+      };
+      const ST = ["Playing", "Backlog", "Completed", "Dropped", "Wishlist"];
+      const seed = [
+        ["Elden Ring", "Steam", "Action RPG", "Playing", 120, 9],
+        ["Hades", "Epic Games", "Roguelike", "Completed", 45, 10],
+        ["The Witcher 3", "GOG", "RPG", "Completed", 210, 10],
+        ["Forza Horizon 5", "Microsoft Store", "Racing", "Playing", 60, 8],
+        ["Fallout: New Vegas", "Steam", "RPG", "Backlog", 0, 0],
+        ["Lies of P", "Stove", "Action RPG", "Backlog", 0, 0],
+        ["Metro Exodus", "Amazon Games", "Shooter", "Dropped", 6, 6],
+        ["Mystery Case Files", "Legacy Games", "Puzzle", "Completed", 14, 7],
+        ["Old Local Game", "Manual", "Adventure", "Backlog", 0, 0],
+        ["Cyberpunk 2077", "GOG", "RPG", "Playing", 38, 8],
+      ];
+      let G = null,
+        pf = "All",
+        sf = "All",
+        cur = null,
+        eid = null;
+      try {
+        G = JSON.parse(localStorage.getItem("glh") || "null");
+      } catch (e) {}
+      if (!G)
+        G = seed.map((s, i) => ({
+          id: "s" + i,
+          title: s[0],
+          platform: s[1],
+          genre: s[2],
+          status: s[3],
+          hours: s[4],
+          rating: s[5],
+          notes: "",
+          path: "",
+        }));
+      const $ = (id) => document.getElementById(id),
+        ed = $("ed"),
+        im = $("im");
+      const persist = () => {
+        try {
+          localStorage.setItem("glh", JSON.stringify(G));
+        } catch (e) {}
+      };
+      const hue = (s) =>
+        [...s].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 360;
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      const ini = (t) =>
+        t
+          .replace(/[^A-Za-z0-9 ]/g, "")
+          .split(" ")
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((w) => w[0])
+          .join("")
+          .toUpperCase();
+      const grad = (t) =>
+        `linear-gradient(145deg,hsl(${hue(t)} 75% 42%),hsl(${(hue(t) + 60) % 360} 70% 16%))`;
+      $("pp").innerHTML = $("f_p").innerHTML = Object.keys(PL)
+        .map((p) => `<option>${p}</option>`)
+        .join("");
+      $("f_s").innerHTML = ST.map((s) => `<option>${s}</option>`).join("");
+      const sym = ["△", "○", "✕", "□"];
+      function tile(g) {
+        return `<button class="t" data-id="${g.id}"><div class="cv" style="background:${grad(g.title)}">${esc(ini(g.title))}<i>${sym[hue(g.title) % 4]}</i><span class="pt">${esc(g.platform.toUpperCase())}</span>${g.status == "Playing" ? `<div class="pb"><u style="width:${Math.min(95, 20 + (g.hours % 70))}%"></u></div>` : ""}</div><b>${esc(g.title)}</b></button>`;
+      }
+      function setHero(g) {
+        if (!g) return;
+        cur = g.id;
+        const h = hue(g.title);
+        $("bg").style.background =
+          `radial-gradient(1100px 600px at 75% 0%,hsl(${h} 80% 35%),transparent 65%),radial-gradient(800px 500px at 0% 30%,hsl(${(h + 60) % 360} 70% 22%),transparent 60%),var(--bg)`;
+        $("hero").innerHTML =
+          `<small>${esc(g.platform)} · ${g.status}</small><h1>${esc(g.title)}</h1><div class="meta"><span class="chip">${esc(g.genre || "Uncategorised")}</span><span class="chip">${+g.hours || 0} h played</span>${g.rating ? `<span class="chip">★ ${g.rating}/10</span>` : ""}</div><div class="btns"><button class="btn p" onclick="openEdit('${g.id}')">Game details</button><button class="btn" onclick="nextSt('${g.id}')">Status: ${g.status} ›</button></div>`;
+      }
+      function nextSt(id) {
+        const g = G.find((x) => x.id == id);
+        g.status = ST[(ST.indexOf(g.status) + 1) % ST.length];
+        persist();
+        renderHome(g.id);
+      }
+      function renderHome(keep) {
+        const rows = [
+          ["Continue playing", (g) => g.status == "Playing"],
+          ["Backlog", (g) => g.status == "Backlog"],
+          ["Completed", (g) => g.status == "Completed"],
+          ["Wishlist", (g) => g.status == "Wishlist"],
+          ["Dropped", (g) => g.status == "Dropped"],
+          ...Object.keys(PL).map((p) => [p, (g) => g.platform == p, 1]),
+        ];
+        $("rows").innerHTML =
+          rows
+            .map((r) => {
+              const L = G.filter(r[1]);
+              return L.length
+                ? `<section class="rw"><h3>${r[0]}${r[2] ? "" : ""}<span>${L.length}</span></h3><div class="strip">${L.map(tile).join("")}</div></section>`
+                : "";
+            })
+            .join("") ||
+          '<div class="empty">Your library is empty. Use + Add or Sync.</div>';
+        setHero(
+          G.find((x) => x.id == keep) ||
+            G.find((g) => g.status == "Playing") ||
+            G[0],
+        );
+      }
+      function renderLib() {
+        const gens = [...new Set(G.map((g) => g.genre).filter(Boolean))].sort(),
+          c0 = $("gen").value || "All";
+        $("gen").innerHTML = ["All", ...gens]
+          .map(
+            (g) =>
+              `<option value="${esc(g)}" ${g == c0 ? "selected" : ""}>${g == "All" ? "All categories" : esc(g)}</option>`,
+          )
+          .join("");
+        $("gl").innerHTML = gens
+          .map((g) => `<option value="${esc(g)}">`)
+          .join("");
+        const chips = (arr, v, k) =>
+          ["All", ...arr]
+            .map(
+              (x) =>
+                `<button class="chp ${v == x ? "on" : ""}" onclick="${k}='${x}';renderLib()">${x}</button>`,
+            )
+            .join("");
+        $("pc").innerHTML = chips(Object.keys(PL), pf, "pf");
+        $("sc").innerHTML = chips(ST, sf, "sf");
+        const q = $("q").value.toLowerCase(),
+          gv = $("gen").value,
+          s = $("srt").value;
+        const L = G.filter(
+          (g) =>
+            (pf == "All" || g.platform == pf) &&
+            (sf == "All" || g.status == sf) &&
+            (gv == "All" || g.genre == gv) &&
+            g.title.toLowerCase().includes(q),
+        ).sort((a, b) =>
+          s == "h"
+            ? b.hours - a.hours
+            : s == "r"
+              ? b.rating - a.rating
+              : a.title.localeCompare(b.title),
+        );
+        const hrs = Math.round(G.reduce((a, g) => a + (+g.hours || 0), 0));
+        $("stats").innerHTML = [
+          [G.length, "Games"],
+          [G.filter((g) => g.status == "Completed").length, "Completed"],
+          [G.filter((g) => g.status == "Playing").length, "Playing"],
+          [G.filter((g) => g.status == "Backlog").length, "Backlog"],
+          [hrs + "h", "Playtime"],
+        ]
+          .map(
+            (x) => `<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`,
+          )
+          .join("");
+        $("grid").innerHTML = L.length
+          ? L.map(tile).join("")
+          : '<div class="empty">No games match.</div>';
+      }
+      function tab(t) {
+        $("home").hidden = t != "home";
+        $("lib").hidden = t != "lib";
+        $("t_home").classList.toggle("on", t == "home");
+        $("t_lib").classList.toggle("on", t == "lib");
+        if (t == "lib") {
+          renderLib();
+          $("bg").style.background =
+            "radial-gradient(900px 500px at 70% 0%,#0a3a85,transparent 65%),var(--bg)";
+        } else renderHome(cur);
+      }
+      document.addEventListener("click", (e) => {
+        const t = e.target.closest(".t");
+        if (t) openEdit(t.dataset.id);
+      });
+      for (const ev of ["focusin", "mouseover"])
+        $("rows").addEventListener(ev, (e) => {
+          const t = e.target.closest(".t");
+          if (t && t.dataset.id != cur)
+            setHero(G.find((x) => x.id == t.dataset.id));
+        });
+      document.addEventListener("keydown", (e) => {
+        if (ed.open || im.open) return;
+        const t =
+          document.activeElement.closest &&
+          document.activeElement.closest(".t");
+        if (!t) return;
+        const k = {
+          ArrowRight: t.nextElementSibling,
+          ArrowLeft: t.previousElementSibling,
+        }[e.key];
+        if (k) {
+          k.focus();
+          k.scrollIntoView({
+            inline: "center",
+            block: "nearest",
+            behavior: "smooth",
+          });
+          e.preventDefault();
+        }
+        const sec = t.closest(".rw");
+        if (sec && (e.key == "ArrowDown" || e.key == "ArrowUp")) {
+          const n =
+            e.key == "ArrowDown"
+              ? sec.nextElementSibling
+              : sec.previousElementSibling;
+          const f = n && n.querySelector(".t");
+          if (f) {
+            f.focus();
+            e.preventDefault();
+          }
+        }
+      });
+      function openEdit(id) {
+        eid = id || null;
+        const g = G.find((x) => x.id == id) || {
+          title: "",
+          platform: pf in PL ? pf : "Manual",
+          status: "Backlog",
+          genre: "",
+          hours: 0,
+          rating: 0,
+          notes: "",
+          path: "",
+        };
+        $("edt").textContent = id ? "Game details" : "Add game";
+        $("delb").style.display = id ? "" : "none";
+        $("f_t").value = g.title;
+        $("f_p").value = g.platform;
+        $("f_s").value = g.status;
+        $("f_g").value = g.genre;
+        $("f_h").value = g.hours;
+        $("f_r").value = g.rating;
+        $("f_n").value = g.notes;
+        $("f_i").value = g.path || "";
+        ed.showModal();
+      }
+      function refresh(k) {
+        tab($("lib").hidden ? "home" : "lib");
+        if (k) setHero(G.find((x) => x.id == k));
+      }
+      function save() {
+        const t = $("f_t").value.trim();
+        if (!t) return;
+        const o = {
+          title: t,
+          platform: $("f_p").value,
+          status: $("f_s").value,
+          genre: $("f_g").value.trim(),
+          hours: +$("f_h").value || 0,
+          rating: +$("f_r").value || 0,
+          notes: $("f_n").value,
+          path: $("f_i").value,
+        };
+        let k = eid;
+        if (eid)
+          Object.assign(
+            G.find((x) => x.id == eid),
+            o,
+          );
+        else {
+          k = "g" + Date.now();
+          G.push({ id: k, ...o });
+        }
+        persist();
+        ed.close();
+        refresh(k);
+      }
+      function del() {
+        G = G.filter((x) => x.id != eid);
+        persist();
+        ed.close();
+        cur = null;
+        refresh();
+      }
+      function add(t, p, g, s, h, path) {
+        if (!t) return 0;
+        p = PL[p] ? p : "Manual";
+        const x = G.find(
+          (y) => y.title.toLowerCase() == t.toLowerCase() && y.platform == p,
+        );
+        if (x) {
+          if (+h > x.hours) x.hours = +h;
+          if (path) x.path = path;
+          if (g && !x.genre) x.genre = g;
+          return 0;
+        }
+        G.push({
+          id: "i" + Date.now() + Math.random().toString(36).slice(2, 6),
+          title: t,
+          platform: p,
+          genre: g || "",
+          status: ST.includes(s) ? s : +h > 0 ? "Playing" : "Backlog",
+          hours: +h || 0,
+          rating: 0,
+          notes: "",
+          path: path || "",
+        });
+        return 1;
+      }
+      function done(n) {
+        persist();
+        refresh();
+        alert(n + " new game(s) added; existing ones updated.");
+      }
+      function impFile(f) {
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          let n = 0;
+          const t = r.result;
+          try {
+            if (f.name.endsWith(".json")) {
+              let a = JSON.parse(t);
+              if (!Array.isArray(a)) a = a.games || [];
+              a.forEach(
+                (x) =>
+                  (n += add(
+                    x.title || x.name,
+                    x.platform || x.source,
+                    x.genre,
+                    x.status,
+                    x.hours || x.playtime,
+                    x.path,
+                  )),
+              );
+            } else {
+              const ln = t.split(/\r?\n/).filter(Boolean),
+                h = ln
+                  .shift()
+                  .split(",")
+                  .map((x) => x.trim().toLowerCase());
+              ln.forEach((l) => {
+                const c = l
+                    .split(",")
+                    .map((x) => x.trim().replace(/^"|"$/g, "")),
+                  v = (k) => c[h.indexOf(k)];
+                n += add(
+                  v("title") || v("name"),
+                  v("platform"),
+                  v("genre"),
+                  v("status"),
+                  v("hours"),
+                );
+              });
+            }
+          } catch (e) {
+            alert("Could not read that file.");
+            return;
+          }
+          done(n);
+        };
+        r.readAsText(f);
+      }
+      function scanDir(fs) {
+        const s = new Set();
+        [...fs].forEach((f) => {
+          const p = f.webkitRelativePath.split("/");
+          if (p.length > 2) s.add(p[1]);
+        });
+        let n = 0;
+        s.forEach((t) => (n += add(t, $("pp").value, "", "Backlog", 0)));
+        done(n);
+      }
+      function paste() {
+        let n = 0;
+        $("pt")
+          .value.split(/\n/)
+          .map((x) => x.trim())
+          .forEach((t) => (n += add(t, $("pp").value, "", "Backlog", 0)));
+        $("pt").value = "";
+        done(n);
+      }
+      function exportJ() {
+        const a = document.createElement("a");
+        a.href =
+          "data:application/json," +
+          encodeURIComponent(JSON.stringify({ games: G }, null, 2));
+        a.download = "game-library.json";
+        a.click();
+      }
+      const clk = () => {
+        $("clk").textContent = new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      };
+      clk();
+      setInterval(clk, 30000);
+      renderHome();
+    </script>
+  </body>
+</html>
