@@ -109,7 +109,7 @@
         </div>
         <div id="syncStatusBadge" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span>Dec 2026 Verified Baseline</span>
+          <span>Representatives load from live data</span>
         </div>
       </div>
     </div>
@@ -124,7 +124,7 @@
           id="searchInput"
           type="text"
           autocomplete="off"
-          placeholder="Search State, CM, Party, MP Seat, or District..."
+          placeholder="Search State, MP Seat, or District..."
           class="w-full pl-9 pr-8 py-1.5 sm:py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition"
         />
         <button id="clearSearchBtn" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5" title="Clear search">
@@ -140,7 +140,7 @@
     <!-- Layer Switcher Pills -->
     <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 order-4 lg:order-3 overflow-x-auto max-w-full">
       <button id="layerBtnStates" onclick="switchLayer('states')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition">
-        CM / States
+        States / UTs
       </button>
       <button id="layerBtnPC" onclick="switchLayer('pc')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition">
         MP / Lok Sabha (543)
@@ -164,17 +164,17 @@
         <option value="satellite">Satellite</option>
       </select>
 
-      <!-- Live Wikidata Sync Button -->
+      <!-- Live representative refresh -->
       <button
         id="syncWikidataBtn"
-        onclick="syncLiveWikidataStates()"
+        onclick="refreshSelectedRepresentatives()"
         class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition"
-        title="Query live Wikidata SPARQL API for current Indian Chief Ministers"
+        title="Refresh live MP or MLA records for the selected state"
       >
         <svg id="syncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
-        <span class="hidden sm:inline">Sync Live API</span>
+        <span class="hidden sm:inline">Refresh Data</span>
       </button>
 
       <!-- API Sources Button -->
@@ -229,13 +229,13 @@
       <div id="mapLegend" class="absolute bottom-4 left-3 sm:left-4 z-20 bg-white/92 dark:bg-slate-900/92 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-2xl shadow-lg p-3 max-w-[260px] sm:max-w-xs">
         <div class="flex items-center justify-between gap-2 mb-2">
           <span id="legendTitle" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Ruling Party Legend (2026)
+            State Boundaries
           </span>
           <button onclick="resetToNationalView()" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
             Reset View
           </button>
         </div>
-        <div id="legendBody" class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-300">
+        <div id="legendBody" class="grid grid-cols-2 gap-x-3 gap-y-1.5 max-h-[32vh] overflow-y-auto custom-scroll text-[11px] font-medium text-slate-700 dark:text-slate-300">
           <!-- Populated by JS -->
         </div>
       </div>
@@ -266,7 +266,7 @@
       <!-- Footer -->
       <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 shrink-0 flex items-center justify-between gap-2">
         <span class="text-[10px] text-slate-500 dark:text-slate-400">
-          Live GeoJSON + Wikidata SPARQL v2.0
+          Live GeoJSON + Sansad &amp; Wikidata
         </span>
         <button onclick="openSourcesModal()" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
           API &amp; Data Sources
@@ -281,7 +281,7 @@
       <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
           <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Live APIs &amp; Precise GeoJSON Sources</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Zero hardcoded boundaries — fetched live from open civic CDNs &amp; Wikidata</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Boundaries and elected-representative records are loaded from external sources.</p>
         </div>
         <button onclick="closeSourcesModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -291,7 +291,7 @@
       </div>
       <div class="p-5 overflow-y-auto custom-scroll space-y-3 text-xs">
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-          <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">1. India States &amp; UTs Exact Polygons (CM Layer)</div>
+          <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">1. India States &amp; UTs Polygons</div>
           <code class="block text-[11px] break-all text-slate-700 dark:text-slate-300">https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@main/geojson/india.geojson</code>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
@@ -303,12 +303,17 @@
           <code class="block text-[11px] break-all text-slate-700 dark:text-slate-300">https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@main/geojson/states/{slug}.geojson</code>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-          <div class="font-bold text-amber-600 dark:text-amber-400 mb-1">4. Live Leadership &amp; MP Lookup (Wikidata SPARQL API)</div>
+          <div class="font-bold text-amber-600 dark:text-amber-400 mb-1">4. Live MLA Records (Wikidata SPARQL API)</div>
           <code class="block text-[11px] break-all text-slate-700 dark:text-slate-300">https://query.wikidata.org/sparql?format=json&amp;query=...</code>
-          <p class="mt-1.5 text-slate-500 dark:text-slate-400">Queries current Heads of Government (<code>wdt:P6</code>) for Indian States and current Members of Parliament for clicked Lok Sabha seats.</p>
+          <p class="mt-1.5 text-slate-500 dark:text-slate-400">Queries current office statements for state legislators. Wikidata is community-maintained and may be incomplete or out of date; verify incumbents with the relevant state assembly.</p>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-          <div class="font-bold text-slate-700 dark:text-slate-200 mb-1">5. Official Verification Portals</div>
+          <div class="font-bold text-blue-600 dark:text-blue-400 mb-1">5. Current Lok Sabha Members (Official Sansad API)</div>
+          <code class="block text-[11px] break-all text-slate-700 dark:text-slate-300">https://sansad.in/api_ls/member</code>
+          <p class="mt-1.5 text-slate-500 dark:text-slate-400">Fetches current sitting members and party / constituency data directly from the Parliament member list.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+          <div class="font-bold text-slate-700 dark:text-slate-200 mb-1">6. Official Verification Portals</div>
           <ul class="list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-400">
             <li>Parliament of India: <a href="https://sansad.in/ls" target="_blank" class="text-indigo-500 hover:underline">sansad.in/ls</a></li>
             <li>Election Commission of India: <a href="https://results.eci.gov.in" target="_blank" class="text-indigo-500 hover:underline">results.eci.gov.in</a></li>
@@ -335,79 +340,78 @@
     const API_URLS = {
       STATES_GEOJSON: 'https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@main/geojson/india.geojson',
       PC_GEOJSON: 'https://gist.githubusercontent.com/planemad/1e2b63f6b9806970db749f19980ffd25/raw/india_pc_2024_simplified.geojson',
+      PC_RESERVATION_CSV: 'https://raw.githubusercontent.com/datameet/india-election-data/master/constituencies/2008-constituencies.csv',
       STATE_DISTRICTS_TEMPLATE: (slug) => `https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@main/geojson/states/${slug}.geojson`,
-      WIKIDATA_SPARQL: 'https://query.wikidata.org/sparql'
+      WIKIDATA_SPARQL: 'https://query.wikidata.org/sparql',
+      WIKIDATA_API: 'https://www.wikidata.org/w/api.php',
+      SANSAD_SESSIONS: 'https://sansad.in/api_ls/business/AllLoksabhaAndSessionDates',
+      SANSAD_MEMBERS: 'https://sansad.in/api_ls/member'
     };
 
-    const PARTY_COLORS = {
-      'BJP':   { fill: '#f97316', stroke: '#c2410c', badge: 'bg-orange-500 text-white', label: 'BJP / NDA' },
-      'INC':   { fill: '#0ea5e9', stroke: '#0369a1', badge: 'bg-sky-500 text-white', label: 'INC / Congress' },
-      'TVK':   { fill: '#9f1239', stroke: '#fbbf24', badge: 'bg-rose-800 text-amber-200 border border-amber-400/50', label: 'TVK (Tamil Nadu)' },
-      'AAP':   { fill: '#14b8a6', stroke: '#0f766e', badge: 'bg-teal-500 text-white', label: 'AAP' },
-      'TDP':   { fill: '#eab308', stroke: '#a16207', badge: 'bg-yellow-500 text-slate-950', label: 'TDP' },
-      'JMM':   { fill: '#16a34a', stroke: '#15803d', badge: 'bg-green-600 text-white', label: 'JMM' },
-      'JKNC':  { fill: '#dc2626', stroke: '#991b1b', badge: 'bg-red-600 text-white', label: 'JKNC' },
-      'NPP':   { fill: '#6366f1', stroke: '#4338ca', badge: 'bg-indigo-500 text-white', label: 'NPP / Regional' },
-      'ZPM':   { fill: '#8b5cf6', stroke: '#6d28d9', badge: 'bg-violet-500 text-white', label: 'ZPM / Regional' },
-      'NDPP':  { fill: '#ec4899', stroke: '#be185d', badge: 'bg-pink-500 text-white', label: 'NDPP' },
-      'SKM':   { fill: '#10b981', stroke: '#047857', badge: 'bg-emerald-500 text-white', label: 'SKM' },
-      'AINRC': { fill: '#f59e0b', stroke: '#b45309', badge: 'bg-amber-500 text-slate-950', label: 'AINRC' },
-      'UT':    { fill: '#64748b', stroke: '#334155', badge: 'bg-slate-600 text-white', label: 'Union Admin (LG)' }
-    };
+    function partyColor(party) {
+      if (appState?.partyColorMap?.[party]) return appState.partyColorMap[party];
+      let hash = 0;
+      for (const char of party) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+      return `hsl(${hash % 360} 68% 42%)`;
+    }
+
+    function assignPartyColors(parties) {
+      const sortedParties = [...new Set(parties)].sort();
+      appState.partyColorMap = {};
+      sortedParties.forEach((party, index) => {
+        appState.partyColorMap[party] = `hsl(${Math.round(index * 360 / sortedParties.length)} 68% 42%)`;
+      });
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
 
     /**
      * =========================================================================
-     * 2. VERIFIED DECEMBER 2026 DATASET (ALL 28 STATES + 8 UTs)
+     * 2. ADMINISTRATIVE REFERENCE DATA (ELECTED REPRESENTATIVES ARE LIVE)
      * =========================================================================
      */
-    const UNION_EXECUTIVE = {
-      pm: 'Narendra Modi',
-      party: 'BJP',
-      term: '3rd Term (since 9 Jun 2024)',
-      president: 'Droupadi Murmu',
-      lokSabhaSeats: 543,
-      statesCount: 28,
-      utsCount: 8
-    };
-
     const STATES_DATA = {
-      'andhra pradesh': { name: 'Andhra Pradesh', slug: 'andhra-pradesh', type: 'State', capital: 'Amaravati', leader: 'N. Chandrababu Naidu', role: 'Chief Minister', party: 'TDP', since: '12 Jun 2024', lsSeats: 25, mlaSeats: 175 },
-      'arunachal pradesh': { name: 'Arunachal Pradesh', slug: 'arunachal-pradesh', type: 'State', capital: 'Itanagar', leader: 'Pema Khandu', role: 'Chief Minister', party: 'BJP', since: '13 Jun 2024', lsSeats: 2, mlaSeats: 60 },
-      'assam': { name: 'Assam', slug: 'assam', type: 'State', capital: 'Dispur', leader: 'Himanta Biswa Sarma', role: 'Chief Minister', party: 'BJP', since: '12 May 2026', lsSeats: 14, mlaSeats: 126 },
-      'bihar': { name: 'Bihar', slug: 'bihar', type: 'State', capital: 'Patna', leader: 'Samrat Choudhary', role: 'Chief Minister', party: 'BJP', since: '15 Apr 2026', lsSeats: 40, mlaSeats: 243 },
-      'chhattisgarh': { name: 'Chhattisgarh', slug: 'chhattisgarh', type: 'State', capital: 'Raipur', leader: 'Vishnu Deo Sai', role: 'Chief Minister', party: 'BJP', since: '13 Dec 2023', lsSeats: 11, mlaSeats: 90 },
-      'delhi': { name: 'Delhi (NCT)', slug: 'delhi', type: 'Union Territory (Legislature)', capital: 'New Delhi', leader: 'Rekha Gupta', role: 'Chief Minister', party: 'BJP', since: '20 Feb 2025', lsSeats: 7, mlaSeats: 70 },
-      'goa': { name: 'Goa', slug: 'goa', type: 'State', capital: 'Panaji', leader: 'Pramod Sawant', role: 'Chief Minister', party: 'BJP', since: '28 Mar 2022', lsSeats: 2, mlaSeats: 40 },
-      'gujarat': { name: 'Gujarat', slug: 'gujarat', type: 'State', capital: 'Gandhinagar', leader: 'Bhupendra Patel', role: 'Chief Minister', party: 'BJP', since: '12 Dec 2022', lsSeats: 26, mlaSeats: 182 },
-      'haryana': { name: 'Haryana', slug: 'haryana', type: 'State', capital: 'Chandigarh', leader: 'Nayab Singh Saini', role: 'Chief Minister', party: 'BJP', since: '17 Oct 2024', lsSeats: 10, mlaSeats: 90 },
-      'himachal pradesh': { name: 'Himachal Pradesh', slug: 'himachal-pradesh', type: 'State', capital: 'Shimla', leader: 'Sukhvinder Singh Sukhu', role: 'Chief Minister', party: 'INC', since: '11 Dec 2022', lsSeats: 4, mlaSeats: 68 },
-      'jammu and kashmir': { name: 'Jammu and Kashmir', slug: 'jammu-and-kashmir', type: 'Union Territory (Legislature)', capital: 'Srinagar / Jammu', leader: 'Omar Abdullah', role: 'Chief Minister', party: 'JKNC', since: '16 Oct 2024', lsSeats: 5, mlaSeats: 90 },
-      'jharkhand': { name: 'Jharkhand', slug: 'jharkhand', type: 'State', capital: 'Ranchi', leader: 'Hemant Soren', role: 'Chief Minister', party: 'JMM', since: '4 Jul 2024', lsSeats: 14, mlaSeats: 81 },
-      'karnataka': { name: 'Karnataka', slug: 'karnataka', type: 'State', capital: 'Bengaluru', leader: 'D. K. Shivakumar', role: 'Chief Minister', party: 'INC', since: '3 Jun 2026', lsSeats: 28, mlaSeats: 224 },
-      'kerala': { name: 'Kerala', slug: 'kerala', type: 'State', capital: 'Thiruvananthapuram', leader: 'V. D. Satheesan', role: 'Chief Minister', party: 'INC', since: '18 May 2026', lsSeats: 20, mlaSeats: 140 },
-      'madhya pradesh': { name: 'Madhya Pradesh', slug: 'madhya-pradesh', type: 'State', capital: 'Bhopal', leader: 'Mohan Yadav', role: 'Chief Minister', party: 'BJP', since: '13 Dec 2023', lsSeats: 29, mlaSeats: 230 },
-      'maharashtra': { name: 'Maharashtra', slug: 'maharashtra', type: 'State', capital: 'Mumbai', leader: 'Devendra Fadnavis', role: 'Chief Minister', party: 'BJP', since: '5 Dec 2024', lsSeats: 48, mlaSeats: 288 },
-      'manipur': { name: 'Manipur', slug: 'manipur', type: 'State', capital: 'Imphal', leader: 'Yumnam Khemchand Singh', role: 'Chief Minister', party: 'BJP', since: '4 Feb 2026', lsSeats: 2, mlaSeats: 60 },
-      'meghalaya': { name: 'Meghalaya', slug: 'meghalaya', type: 'State', capital: 'Shillong', leader: 'Conrad K. Sangma', role: 'Chief Minister', party: 'NPP', since: '7 Mar 2023', lsSeats: 2, mlaSeats: 60 },
-      'mizoram': { name: 'Mizoram', slug: 'mizoram', type: 'State', capital: 'Aizawl', leader: 'Lalduhoma', role: 'Chief Minister', party: 'ZPM', since: '8 Dec 2023', lsSeats: 1, mlaSeats: 40 },
-      'nagaland': { name: 'Nagaland', slug: 'nagaland', type: 'State', capital: 'Kohima', leader: 'Neiphiu Rio', role: 'Chief Minister', party: 'NDPP', since: '7 Mar 2023', lsSeats: 1, mlaSeats: 60 },
-      'odisha': { name: 'Odisha', slug: 'odisha', type: 'State', capital: 'Bhubaneswar', leader: 'Mohan Charan Majhi', role: 'Chief Minister', party: 'BJP', since: '12 Jun 2024', lsSeats: 21, mlaSeats: 147 },
-      'puducherry': { name: 'Puducherry', slug: 'puducherry', type: 'Union Territory (Legislature)', capital: 'Puducherry', leader: 'N. Rangaswamy', role: 'Chief Minister', party: 'AINRC', since: '13 May 2026', lsSeats: 1, mlaSeats: 30 },
-      'punjab': { name: 'Punjab', slug: 'punjab', type: 'State', capital: 'Chandigarh', leader: 'Bhagwant Singh Mann', role: 'Chief Minister', party: 'AAP', since: '16 Mar 2022', lsSeats: 13, mlaSeats: 117 },
-      'rajasthan': { name: 'Rajasthan', slug: 'rajasthan', type: 'State', capital: 'Jaipur', leader: 'Bhajanlal Sharma', role: 'Chief Minister', party: 'BJP', since: '15 Dec 2023', lsSeats: 25, mlaSeats: 200 },
-      'sikkim': { name: 'Sikkim', slug: 'sikkim', type: 'State', capital: 'Gangtok', leader: 'Prem Singh Tamang', role: 'Chief Minister', party: 'SKM', since: '10 Jun 2024', lsSeats: 1, mlaSeats: 32 },
-      'tamil nadu': { name: 'Tamil Nadu', slug: 'tamil-nadu', type: 'State', capital: 'Chennai', leader: 'C. Joseph Vijay', role: 'Chief Minister', party: 'TVK', since: '10 May 2026', lsSeats: 39, mlaSeats: 234 },
-      'telangana': { name: 'Telangana', slug: 'telangana', type: 'State', capital: 'Hyderabad', leader: 'A. Revanth Reddy', role: 'Chief Minister', party: 'INC', since: '7 Dec 2023', lsSeats: 17, mlaSeats: 119 },
-      'tripura': { name: 'Tripura', slug: 'tripura', type: 'State', capital: 'Agartala', leader: 'Manik Saha', role: 'Chief Minister', party: 'BJP', since: '8 Mar 2023', lsSeats: 2, mlaSeats: 60 },
-      'uttar pradesh': { name: 'Uttar Pradesh', slug: 'uttar-pradesh', type: 'State', capital: 'Lucknow', leader: 'Yogi Adityanath', role: 'Chief Minister', party: 'BJP', since: '25 Mar 2022', lsSeats: 80, mlaSeats: 403 },
-      'uttarakhand': { name: 'Uttarakhand', slug: 'uttarakhand', type: 'State', capital: 'Dehradun', leader: 'Pushkar Singh Dhami', role: 'Chief Minister', party: 'BJP', since: '23 Mar 2022', lsSeats: 5, mlaSeats: 70 },
-      'west bengal': { name: 'West Bengal', slug: 'west-bengal', type: 'State', capital: 'Kolkata', leader: 'Suvendu Adhikari', role: 'Chief Minister', party: 'BJP', since: '9 May 2026', lsSeats: 42, mlaSeats: 294 },
+      'andhra pradesh': { name: 'Andhra Pradesh', slug: 'andhra-pradesh', type: 'State', capital: 'Amaravati', lsSeats: 25, mlaSeats: 175 },
+      'arunachal pradesh': { name: 'Arunachal Pradesh', slug: 'arunachal-pradesh', type: 'State', capital: 'Itanagar', lsSeats: 2, mlaSeats: 60 },
+      'assam': { name: 'Assam', slug: 'assam', type: 'State', capital: 'Dispur', lsSeats: 14, mlaSeats: 126 },
+      'bihar': { name: 'Bihar', slug: 'bihar', type: 'State', capital: 'Patna', lsSeats: 40, mlaSeats: 243 },
+      'chhattisgarh': { name: 'Chhattisgarh', slug: 'chhattisgarh', type: 'State', capital: 'Raipur', lsSeats: 11, mlaSeats: 90 },
+      'delhi': { name: 'Delhi (NCT)', slug: 'delhi', type: 'Union Territory (Legislature)', capital: 'New Delhi', lsSeats: 7, mlaSeats: 70 },
+      'goa': { name: 'Goa', slug: 'goa', type: 'State', capital: 'Panaji', lsSeats: 2, mlaSeats: 40 },
+      'gujarat': { name: 'Gujarat', slug: 'gujarat', type: 'State', capital: 'Gandhinagar', lsSeats: 26, mlaSeats: 182 },
+      'haryana': { name: 'Haryana', slug: 'haryana', type: 'State', capital: 'Chandigarh', lsSeats: 10, mlaSeats: 90 },
+      'himachal pradesh': { name: 'Himachal Pradesh', slug: 'himachal-pradesh', type: 'State', capital: 'Shimla', lsSeats: 4, mlaSeats: 68 },
+      'jammu and kashmir': { name: 'Jammu and Kashmir', slug: 'jammu-and-kashmir', type: 'Union Territory (Legislature)', capital: 'Srinagar / Jammu', lsSeats: 5, mlaSeats: 90 },
+      'jharkhand': { name: 'Jharkhand', slug: 'jharkhand', type: 'State', capital: 'Ranchi', lsSeats: 14, mlaSeats: 81 },
+      'karnataka': { name: 'Karnataka', slug: 'karnataka', type: 'State', capital: 'Bengaluru', lsSeats: 28, mlaSeats: 224 },
+      'kerala': { name: 'Kerala', slug: 'kerala', type: 'State', capital: 'Thiruvananthapuram', lsSeats: 20, mlaSeats: 140 },
+      'madhya pradesh': { name: 'Madhya Pradesh', slug: 'madhya-pradesh', type: 'State', capital: 'Bhopal', lsSeats: 29, mlaSeats: 230 },
+      'maharashtra': { name: 'Maharashtra', slug: 'maharashtra', type: 'State', capital: 'Mumbai', lsSeats: 48, mlaSeats: 288 },
+      'manipur': { name: 'Manipur', slug: 'manipur', type: 'State', capital: 'Imphal', lsSeats: 2, mlaSeats: 60 },
+      'meghalaya': { name: 'Meghalaya', slug: 'meghalaya', type: 'State', capital: 'Shillong', lsSeats: 2, mlaSeats: 60 },
+      'mizoram': { name: 'Mizoram', slug: 'mizoram', type: 'State', capital: 'Aizawl', lsSeats: 1, mlaSeats: 40 },
+      'nagaland': { name: 'Nagaland', slug: 'nagaland', type: 'State', capital: 'Kohima', lsSeats: 1, mlaSeats: 60 },
+      'odisha': { name: 'Odisha', slug: 'odisha', type: 'State', capital: 'Bhubaneswar', lsSeats: 21, mlaSeats: 147 },
+      'puducherry': { name: 'Puducherry', slug: 'puducherry', type: 'Union Territory (Legislature)', capital: 'Puducherry', lsSeats: 1, mlaSeats: 30 },
+      'punjab': { name: 'Punjab', slug: 'punjab', type: 'State', capital: 'Chandigarh', lsSeats: 13, mlaSeats: 117 },
+      'rajasthan': { name: 'Rajasthan', slug: 'rajasthan', type: 'State', capital: 'Jaipur', lsSeats: 25, mlaSeats: 200 },
+      'sikkim': { name: 'Sikkim', slug: 'sikkim', type: 'State', capital: 'Gangtok', lsSeats: 1, mlaSeats: 32 },
+      'tamil nadu': { name: 'Tamil Nadu', slug: 'tamil-nadu', type: 'State', capital: 'Chennai', lsSeats: 39, mlaSeats: 234 },
+      'telangana': { name: 'Telangana', slug: 'telangana', type: 'State', capital: 'Hyderabad', lsSeats: 17, mlaSeats: 119 },
+      'tripura': { name: 'Tripura', slug: 'tripura', type: 'State', capital: 'Agartala', lsSeats: 2, mlaSeats: 60 },
+      'uttar pradesh': { name: 'Uttar Pradesh', slug: 'uttar-pradesh', type: 'State', capital: 'Lucknow', lsSeats: 80, mlaSeats: 403 },
+      'uttarakhand': { name: 'Uttarakhand', slug: 'uttarakhand', type: 'State', capital: 'Dehradun', lsSeats: 5, mlaSeats: 70 },
+      'west bengal': { name: 'West Bengal', slug: 'west-bengal', type: 'State', capital: 'Kolkata', lsSeats: 42, mlaSeats: 294 },
       // 5 Non-Legislature Union Territories
-      'andaman and nicobar islands': { name: 'Andaman & Nicobar Islands', slug: 'andaman-and-nicobar-islands', type: 'Union Territory', capital: 'Sri Vijaya Puram', leader: 'Administered by Lt. Governor', role: 'Lt. Governor / Union Admin', party: 'UT', since: 'Union Territory', lsSeats: 1, mlaSeats: 0 },
-      'chandigarh': { name: 'Chandigarh', slug: 'chandigarh', type: 'Union Territory', capital: 'Chandigarh', leader: 'Administered by Administrator', role: 'Administrator / Union Admin', party: 'UT', since: 'Union Territory', lsSeats: 1, mlaSeats: 0 },
-      'dadra and nagar haveli and daman and diu': { name: 'Dadra & Nagar Haveli and Daman & Diu', slug: 'dnh-and-dd', type: 'Union Territory', capital: 'Daman', leader: 'Administered by Administrator', role: 'Administrator / Union Admin', party: 'UT', since: 'Union Territory', lsSeats: 2, mlaSeats: 0 },
-      'ladakh': { name: 'Ladakh', slug: 'ladakh', type: 'Union Territory', capital: 'Leh', leader: 'Administered by Lt. Governor', role: 'Lt. Governor / Union Admin', party: 'UT', since: 'Union Territory', lsSeats: 1, mlaSeats: 0 },
-      'lakshadweep': { name: 'Lakshadweep', slug: 'lakshadweep', type: 'Union Territory', capital: 'Kavaratti', leader: 'Administered by Administrator', role: 'Administrator / Union Admin', party: 'UT', since: 'Union Territory', lsSeats: 1, mlaSeats: 0 }
+      'andaman and nicobar islands': { name: 'Andaman & Nicobar Islands', slug: 'andaman-and-nicobar-islands', type: 'Union Territory', capital: 'Sri Vijaya Puram', lsSeats: 1, mlaSeats: 0 },
+      'chandigarh': { name: 'Chandigarh', slug: 'chandigarh', type: 'Union Territory', capital: 'Chandigarh', lsSeats: 1, mlaSeats: 0 },
+      'dadra and nagar haveli and daman and diu': { name: 'Dadra & Nagar Haveli and Daman & Diu', slug: 'dnh-and-dd', type: 'Union Territory', capital: 'Daman', lsSeats: 2, mlaSeats: 0 },
+      'ladakh': { name: 'Ladakh', slug: 'ladakh', type: 'Union Territory', capital: 'Leh', lsSeats: 1, mlaSeats: 0 },
+      'lakshadweep': { name: 'Lakshadweep', slug: 'lakshadweep', type: 'Union Territory', capital: 'Kavaratti', lsSeats: 1, mlaSeats: 0 }
     };
 
     // Normalize GeoJSON state names to match STATES_DATA keys
@@ -430,10 +434,12 @@
         'orissa': 'odisha',
         'uttaranchal': 'uttarakhand',
         'pondicherry': 'puducherry',
+        'keralam': 'kerala',
         'dadra and nagar haveli': 'dadra and nagar haveli and daman and diu',
         'daman and diu': 'dadra and nagar haveli and daman and diu',
         'dadra & nagar haveli': 'dadra and nagar haveli and daman and diu',
         'dadara & nagar havelli': 'dadra and nagar haveli and daman and diu',
+        'dadranagarhaveli damandiu': 'dadra and nagar haveli and daman and diu',
         'the dadra and nagar haveli and daman and diu': 'dadra and nagar haveli and daman and diu'
       };
       return aliases[s] || s;
@@ -449,14 +455,25 @@
       selectedStateKey: null,
       selectedPC: null,
       selectedDistrict: null,
+      representativeMode: 'mp',
+      representativeCache: {},
+      currentLokSabha: null,
+      currentMPs: null,
+      currentMPsPromise: null,
+      currentMPsError: null,
+      currentMPBySeat: {},
+      partyColorMap: {},
       loadedDistrictStateKey: null,
       dossierOpen: true,
       // Cached GeoJSON data
       statesGeoJSON: null,
       pcGeoJSON: null,
+      pcReservationBySeat: {},
+      pcReservationByName: {},
       districtGeoJSONCache: {},
       // Active Leaflet Layer refs
       statesLayer: null,
+      statesOutlineLayer: null,
       pcLayer: null,
       districtsLayer: null,
       highlightedLayer: null,
@@ -542,7 +559,7 @@
 
     /**
      * =========================================================================
-     * 5. LAYER 1: INDIA STATES / CM EXACT GEOJSON BOUNDARIES
+     * 5. LAYER 1: INDIA STATE GEOJSON BOUNDARIES
      * =========================================================================
      */
     async function loadStatesLayer() {
@@ -568,16 +585,14 @@
           const props = feature.properties || {};
           const rawName = props.ST_NM || props.NAME_1 || props.st_nm || props.state || props.name || '';
           const key = normalizeStateKey(rawName);
-          const info = STATES_DATA[key];
-          const pColor = info ? (PARTY_COLORS[info.party] || PARTY_COLORS.UT) : PARTY_COLORS.UT;
           const isSelected = appState.selectedStateKey === key;
 
           return {
-            fillColor: pColor.fill,
-            color: isSelected ? '#0f172a' : pColor.stroke,
+            fillColor: '#64748b',
+            color: isSelected ? '#0f172a' : '#334155',
             weight: isSelected ? 3 : 1.2,
             opacity: 0.9,
-            fillOpacity: isSelected ? 0.65 : 0.38
+            fillOpacity: isSelected ? 0.55 : 0.25
           };
         },
         onEachFeature: (feature, layer) => {
@@ -588,7 +603,7 @@
 
           layer.bindTooltip(
             info
-              ? `<strong>${info.name}</strong><br/>${info.role}: ${info.leader} (${info.party})`
+              ? `<strong>${info.name}</strong><br/>Select to load MP / MLA records`
               : `<strong>${rawName}</strong>`,
             { sticky: true, className: 'atlas-tooltip' }
           );
@@ -619,20 +634,19 @@
       appState.selectedStateKey = stateKey;
       appState.selectedPC = null;
       appState.selectedDistrict = null;
+      appState.representativeMode = 'mp';
 
       if (appState.statesLayer) {
         appState.statesLayer.setStyle((feature) => {
           const props = feature.properties || {};
           const k = normalizeStateKey(props.ST_NM || props.NAME_1 || props.st_nm || props.state || props.name || '');
-          const st = STATES_DATA[k];
-          const pColor = st ? (PARTY_COLORS[st.party] || PARTY_COLORS.UT) : PARTY_COLORS.UT;
           const isSel = k === stateKey;
           return {
-            fillColor: pColor.fill,
-            color: isSel ? '#0f172a' : pColor.stroke,
+            fillColor: '#64748b',
+            color: isSel ? '#0f172a' : '#334155',
             weight: isSel ? 3 : 1.2,
             opacity: 0.9,
-            fillOpacity: isSel ? 0.65 : 0.32
+            fillOpacity: isSel ? 0.55 : 0.25
           };
         });
 
@@ -652,6 +666,7 @@
 
       openDossierOnMobile();
       renderDossier();
+      loadStateRepresentatives(stateKey, appState.representativeMode);
     }
 
     /**
@@ -659,6 +674,25 @@
      * 6. LAYER 2: 543 LOK SABHA PARLIAMENTARY CONSTITUENCIES (MP LAYER)
      * =========================================================================
      */
+    async function addStateOutlinesToMap() {
+      if (!appState.statesGeoJSON) {
+        const response = await fetch(API_URLS.STATES_GEOJSON);
+        if (!response.ok) throw new Error(`State boundary GeoJSON HTTP ${response.status}`);
+        appState.statesGeoJSON = await response.json();
+      }
+      if (appState.statesOutlineLayer) map.removeLayer(appState.statesOutlineLayer);
+      appState.statesOutlineLayer = L.geoJSON(appState.statesGeoJSON, {
+        style: () => ({
+          color: '#0f172a',
+          weight: 2.4,
+          opacity: 1,
+          fillOpacity: 0,
+          interactive: false
+        }),
+        interactive: false
+      }).addTo(map);
+    }
+
     async function loadPCLayer() {
       if (!appState.pcGeoJSON) {
         showLoader('Fetching all 543 Lok Sabha Constituency polygons...');
@@ -670,7 +704,7 @@
           // Index PCs for live search
           appState.pcFeaturesIndex = (appState.pcGeoJSON.features || []).map((f, idx) => {
             const p = f.properties || {};
-            const pcName = p.pc_name || p.PC_NAME || p.NAME || p.name || `Seat #${idx + 1}`;
+            const pcName = getPCName(f) || `Seat #${idx + 1}`;
             const stName = p.st_name || p.ST_NAME || p.STATE || p.state || '';
             return { pcName, stName, feature: f };
           });
@@ -683,32 +717,41 @@
         hideLoader();
       }
 
+      if (!appState.currentMPs) {
+        showLoader('Fetching the current Sansad MP roster and party data...');
+        try {
+          await loadCurrentMPs();
+        } catch (err) {
+          console.error('Failed to load current MPs for map styling:', err);
+          showToast('MP boundaries loaded without party colors because Sansad data could not be fetched.', 'error');
+        } finally {
+          hideLoader();
+        }
+      }
+
+      try {
+        await loadPCReservationData();
+      } catch (err) {
+        console.error('Failed to load constituency reservation categories:', err);
+        showToast('Party fills are available, but GEN/SC/ST seat categories could not be loaded.', 'error');
+      }
+
       if (appState.pcLayer) map.removeLayer(appState.pcLayer);
 
       appState.pcLayer = L.geoJSON(appState.pcGeoJSON, {
-        style: (feature) => {
-          const p = feature.properties || {};
-          const cat = (p.pc_type || p.category || p.RESERVATION || 'GEN').toUpperCase();
-          let fill = '#3b82f6'; // GEN Blue
-          if (cat.includes('SC')) fill = '#8b5cf6'; // SC Violet
-          if (cat.includes('ST')) fill = '#10b981'; // ST Emerald
-
-          return {
-            fillColor: fill,
-            color: '#1e293b',
-            weight: 0.75,
-            opacity: 0.75,
-            fillOpacity: 0.35
-          };
-        },
+        style: getPCFeatureStyle,
         onEachFeature: (feature, layer) => {
           const p = feature.properties || {};
-          const pcName = p.pc_name || p.PC_NAME || p.NAME || p.name || 'Constituency';
+          const pcName = getPCName(feature) || 'Constituency';
           const stName = p.st_name || p.ST_NAME || p.STATE || p.state || '';
-          const cat = p.pc_type || p.category || p.RESERVATION || 'GEN';
+          const cat = getPCReservation(feature) || 'Reservation unavailable';
+          const mp = getCurrentMPForFeature(feature);
 
           layer.bindTooltip(
-            `<strong>${pcName}</strong> (${cat})<br/>${stName}`,
+            `<strong>${escapeHTML(pcName)}</strong> (${escapeHTML(cat)})<br/>${escapeHTML(stName)}<br/>` +
+            (mp
+              ? `<strong>MP:</strong> ${escapeHTML(mp.name)}<br/><strong>Party:</strong> ${escapeHTML(mp.party)}`
+              : '<strong>MP:</strong> Not returned by Sansad'),
             { sticky: true, className: 'atlas-tooltip' }
           );
 
@@ -729,6 +772,14 @@
           });
         }
       }).addTo(map);
+
+      try {
+        await addStateOutlinesToMap();
+      } catch (err) {
+        console.error('Failed to add state outlines over the MP map:', err);
+        showToast('MP map loaded, but state outlines could not be fetched.', 'error');
+      }
+      updateLegendUI();
     }
 
     function selectPCFeature(feature, layer = null) {
@@ -737,9 +788,9 @@
       }
 
       const p = feature.properties || {};
-      const pcName = p.pc_name || p.PC_NAME || p.NAME || p.name || 'Constituency';
+      const pcName = getPCName(feature) || 'Constituency';
       const stName = p.st_name || p.ST_NAME || p.STATE || p.state || '';
-      const cat = p.pc_type || p.category || p.RESERVATION || 'GEN';
+      const cat = getPCReservation(feature) || 'Reservation unavailable';
       const pcNo = p.pc_no || p.PC_NO || p.pc_id || '';
 
       appState.selectedPC = {
@@ -762,8 +813,8 @@
       openDossierOnMobile();
       renderDossier();
 
-      // Trigger live Wikidata SPARQL lookup for this Parliamentary Constituency's MP
-      fetchLiveMPFromWikidata(pcName, stName);
+      // Resolve this seat against the official current Sansad member list.
+      fetchLiveMPFromSansad(pcName, appState.selectedPC.stateKey);
     }
 
     /**
@@ -788,6 +839,7 @@
       if (appState.statesLayer) map.removeLayer(appState.statesLayer);
       if (appState.pcLayer) map.removeLayer(appState.pcLayer);
       if (appState.districtsLayer) map.removeLayer(appState.districtsLayer);
+      if (appState.statesOutlineLayer) map.removeLayer(appState.statesOutlineLayer);
 
       let geojson = appState.districtGeoJSONCache[info.slug];
       if (!geojson) {
@@ -887,87 +939,434 @@
      * 8. LIVE WIKIDATA SPARQL API SYNC (STATES & MPs)
      * =========================================================================
      */
-    async function syncLiveWikidataStates() {
+    async function refreshSelectedRepresentatives() {
       const btn = document.getElementById('syncWikidataBtn');
       const icon = document.getElementById('syncIcon');
+      const stateKey = appState.selectedStateKey;
+      if (!stateKey || !STATES_DATA[stateKey]) {
+        showToast('Select a state to refresh its MP or MLA records.', 'info');
+        return;
+      }
+
       btn.disabled = true;
       icon.classList.add('animate-spin-fast');
-      showLoader('Querying Wikidata SPARQL API for live Indian Chief Ministers...');
-
-      const sparql = `
-        SELECT ?stateLabel ?headLabel WHERE {
-          VALUES ?type { wd:Q12443800 wd:Q467745 }
-          ?state wdt:P31 ?type .
-          ?state wdt:P6 ?head .
-          SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
-        }
-      `;
-
       try {
-        const url = `${API_URLS.WIKIDATA_SPARQL}?format=json&query=${encodeURIComponent(sparql)}`;
-        const res = await fetch(url, { headers: { 'Accept': 'application/sparql-results+json' } });
-        if (!res.ok) throw new Error(`Wikidata HTTP ${res.status}`);
-        const data = await res.json();
-        const bindings = data?.results?.bindings || [];
-
-        let updatedCount = 0;
-        bindings.forEach((row) => {
-          const stLabel = row.stateLabel?.value || '';
-          const headLabel = row.headLabel?.value || '';
-          const key = normalizeStateKey(stLabel);
-          if (STATES_DATA[key] && headLabel && !headLabel.startsWith('Q')) {
-            STATES_DATA[key].wikidataLeader = headLabel;
-            updatedCount++;
-          }
-        });
-
-        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        document.getElementById('syncStatusBadge').innerHTML = `
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span class="text-emerald-600 dark:text-emerald-400">Live Synced via Wikidata SPARQL • ${nowStr}</span>
-        `;
-        showToast(`Wikidata SPARQL synced! Verified ${updatedCount} state records live.`, 'success');
-        renderDossier();
+        await loadStateRepresentatives(stateKey, appState.representativeMode, true);
       } catch (err) {
-        console.error('Wikidata Sync Error:', err);
-        showToast('Wikidata SPARQL request timed out or blocked. Using Dec 2026 verified baseline.', 'error');
+        console.error('Representative refresh failed:', err);
+        showToast('Could not refresh representative records. Check the connection and try again.', 'error');
       } finally {
         btn.disabled = false;
         icon.classList.remove('animate-spin-fast');
-        hideLoader();
       }
     }
 
-    async function fetchLiveMPFromWikidata(pcName, stateName) {
-      const cleanName = pcName.replace(/\(.*?\)/g, '').trim();
-      const sparql = `
-        SELECT ?mpLabel ?partyLabel WHERE {
-          ?constituency rdfs:label ?cLabel .
-          FILTER(LANG(?cLabel) = "en")
-          FILTER(CONTAINS(LCASE(?cLabel), LCASE("${cleanName.replace(/"/g, '')}")))
-          ?constituency wdt:P31/wdt:P279* wd:Q47481352 .
-          ?mp p:P39 ?stmt .
-          ?stmt ps:P39 wd:Q16556694 ;
-                pq:P768 ?constituency .
-          FILTER NOT EXISTS { ?stmt pq:P582 ?endTime . }
-          OPTIONAL { ?mp wdt:P102 ?party . }
-          SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
-        } LIMIT 3
-      `;
+    async function fetchSparqlBindings(query) {
+      const url = `${API_URLS.WIKIDATA_SPARQL}?format=json&query=${encodeURIComponent(query)}`;
+      const response = await fetch(url, {
+        headers: { 'Accept': 'application/sparql-results+json' }
+      });
+      if (!response.ok) throw new Error(`Wikidata HTTP ${response.status}`);
+      const data = await response.json();
+      return data?.results?.bindings || [];
+    }
+
+    async function findAssemblyPositionId(stateName) {
+      const normalizedName = stateName.replace(/\s*\(NCT\)/i, '').trim();
+      const searches = [
+        `Member of the ${normalizedName} Legislative Assembly`,
+        `Member of ${normalizedName} Legislative Assembly`,
+        `Member of the Legislative Assembly of ${normalizedName}`
+      ];
+
+      for (const search of searches) {
+        const url = `${API_URLS.WIKIDATA_API}?action=wbsearchentities&language=en&format=json&search=${encodeURIComponent(search)}`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Wikidata search HTTP ${response.status}`);
+        const data = await response.json();
+        const match = (data.search || []).find((item) => {
+          const label = item.label || item.display?.label?.value || '';
+          return /legislative assembly/i.test(label) &&
+            normalizeStateKey(label).includes(normalizeStateKey(normalizedName));
+        });
+        if (match) return match.id;
+      }
+      throw new Error(`No Wikidata assembly position found for ${stateName}`);
+    }
+
+    function normalizeConstituencyName(name) {
+      const normalized = String(name || '').toLowerCase()
+        .replace(/&/g, 'and')
+        .replace(/[.'’]/g, '')
+        .replace(/\s*[-–—]\s*/g, ' ')
+        .replace(/\s*\((sc|st)\)\s*/g, ' ')
+        .replace(/\b(lok sabha|parliamentary|assembly)?\s*constituency\b/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const aliases = {
+        'anakapalli': 'anakapalle',
+        'aruku': 'araku',
+        'autonomous district': 'diphu',
+        'gauhati': 'guwahati',
+        'mangaldoi': 'darrang udalguri',
+        'tezpur': 'sonitpur',
+        'nowgong': 'nagaon',
+        'sarguja': 'surguja',
+        'palamau': 'palamu',
+        'ahmadnagar': 'ahmednagar',
+        'thiruvallur': 'tiruvallur',
+        'cooch behar': 'coochbehar',
+        'barrackpore': 'barrackpur',
+        'joynagar': 'jaynagar',
+        'srerampur': 'sreerampur',
+        'arambagh': 'arambag',
+        'secundrabad': 'secunderabad'
+      };
+      return aliases[normalized] || normalized;
+    }
+
+    function getPCName(feature) {
+      const properties = feature.properties || {};
+      return String(
+        properties.pc_name || properties.PC_NAME || properties.NAME || properties.name || ''
+      ).replace(/\s*\((SC|ST)\)\s*$/i, '').trim();
+    }
+
+    function deduplicateRepresentativeRows(bindings) {
+      const rows = new Map();
+      bindings.forEach((row) => {
+        const name = row.personLabel?.value || '';
+        const seat = row.seatLabel?.value || '';
+        if (!name || name.startsWith('Q') || !seat) return;
+        const key = `${name.toLowerCase()}|${seat.toLowerCase()}`;
+        if (!rows.has(key)) {
+          rows.set(key, {
+            name,
+            seat,
+            party: row.partyLabel?.value || 'Party not listed',
+            personUrl: row.person?.value.match(/Q\d+$/)
+              ? `https://www.wikidata.org/wiki/${row.person.value.match(/Q\d+$/)[0]}`
+              : '',
+            partyUrl: row.party?.value || ''
+          });
+        }
+      });
+      return [...rows.values()].sort((a, b) => a.seat.localeCompare(b.seat));
+    }
+
+    async function getCurrentLokSabha() {
+      if (appState.currentLokSabha) return appState.currentLokSabha;
+      const response = await fetch(API_URLS.SANSAD_SESSIONS);
+      if (!response.ok) throw new Error(`Sansad session API HTTP ${response.status}`);
+      const sessions = await response.json();
+      const currentSession = sessions[sessions.length - 1];
+      if (!currentSession?.loksabha) throw new Error('Current Lok Sabha number was not returned by Sansad.');
+      appState.currentLokSabha = currentSession.loksabha;
+      return appState.currentLokSabha;
+    }
+
+    async function fetchSansadMembers(stateName = '', page = 1, size = 100) {
+      const loksabha = await getCurrentLokSabha();
+      const params = new URLSearchParams({
+        loksabha,
+        sitting: '1',
+        locale: 'en',
+        state: stateName,
+        party: '',
+        month: '',
+        searchText: '',
+        page: String(page),
+        size: String(size)
+      });
+      const response = await fetch(`${API_URLS.SANSAD_MEMBERS}?${params}`);
+      if (!response.ok) throw new Error(`Sansad member API HTTP ${response.status}`);
+      const data = await response.json();
+      if (!data.metaDatasDto || !Array.isArray(data.membersDtoList)) {
+        throw new Error('Sansad returned an unexpected member-list response.');
+      }
+      return data;
+    }
+
+    function mapSansadMember(member) {
+      return {
+        name: member.mpFirstLastName || member.mpLastFirstName || 'Name not listed',
+        seat: member.constName || 'Constituency not listed',
+        state: member.stateName || '',
+        party: member.partyFname || member.partySname || 'Party not listed',
+        personUrl: member.mpsno
+          ? `https://sansad.in/ls/members/biographyM/${encodeURIComponent(member.mpsno)}?from=members`
+          : ''
+      };
+    }
+
+    async function loadCurrentMPs(forceRefresh = false) {
+      if (appState.currentMPs && !forceRefresh) return appState.currentMPs;
+      if (appState.currentMPsPromise) return appState.currentMPsPromise;
+
+      appState.currentMPsPromise = (async () => {
+        const firstPage = await fetchSansadMembers('', 1, 100);
+        const totalPages = Number(firstPage.metaDatasDto.totalPages);
+        if (!Number.isInteger(totalPages) || totalPages < 1) {
+          throw new Error('Sansad returned an invalid member page count.');
+        }
+        const remainingPages = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, index) =>
+            fetchSansadMembers('', index + 2, 100)
+          )
+        );
+        const members = [
+          ...firstPage.membersDtoList,
+          ...remainingPages.flatMap((page) => page.membersDtoList)
+        ].map(mapSansadMember);
+        const uniqueMembers = [...new Map(
+          members.map((member) => [
+            `${normalizeStateKey(member.state)}|${normalizeConstituencyName(member.seat)}`,
+            member
+          ])
+        ).values()];
+
+        appState.currentMPs = uniqueMembers;
+        appState.currentMPsError = null;
+        appState.currentMPBySeat = {};
+        uniqueMembers.forEach((member) => {
+          appState.currentMPBySeat[
+            `${normalizeStateKey(member.state)}|${normalizeConstituencyName(member.seat)}`
+          ] = member;
+        });
+        assignPartyColors(uniqueMembers.map((member) => member.party));
+        return uniqueMembers;
+      })();
 
       try {
-        const url = `${API_URLS.WIKIDATA_SPARQL}?format=json&query=${encodeURIComponent(sparql)}`;
-        const res = await fetch(url, { headers: { 'Accept': 'application/sparql-results+json' } });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const rows = data?.results?.bindings || [];
+        return await appState.currentMPsPromise;
+      } catch (err) {
+        appState.currentMPsError = err;
+        throw err;
+      } finally {
+        appState.currentMPsPromise = null;
+      }
+    }
 
-        if (appState.selectedPC && appState.selectedPC.name === pcName) {
+    async function loadPCReservationData() {
+      if (Object.keys(appState.pcReservationBySeat).length) return;
+      const response = await fetch(API_URLS.PC_RESERVATION_CSV);
+      if (!response.ok) throw new Error(`Constituency reservation data HTTP ${response.status}`);
+      const lines = (await response.text()).trim().split(/\r?\n/);
+      const headers = lines[0].split(',');
+      const stateIndex = headers.indexOf('ST_NAME');
+      const seatIndex = headers.indexOf('PC_NAME');
+      const typeIndex = headers.indexOf('PC_TYPE');
+      if ([stateIndex, seatIndex, typeIndex].some((index) => index < 0)) {
+        throw new Error('Constituency reservation data has an unexpected CSV format.');
+      }
+
+      const bySeat = {};
+      const categoriesByName = {};
+      lines.slice(1).forEach((line) => {
+        const columns = line.split(',');
+        const state = columns[stateIndex] || '';
+        const seat = columns[seatIndex] || '';
+        if (!state || !seat) return;
+        const rawType = (columns[typeIndex] || '').toUpperCase();
+        const reservation = rawType === 'SC' || rawType === 'ST' ? rawType : 'GEN';
+        const seatKey = `${normalizeStateKey(state)}|${normalizeConstituencyName(seat)}`;
+        bySeat[seatKey] = reservation;
+        const nameKey = normalizeConstituencyName(seat);
+        if (!categoriesByName[nameKey]) categoriesByName[nameKey] = {};
+        categoriesByName[nameKey][seatKey] = reservation;
+      });
+
+      appState.pcReservationBySeat = bySeat;
+      appState.pcReservationByName = Object.fromEntries(
+        Object.entries(categoriesByName)
+          .filter(([, seats]) => Object.keys(seats).length === 1)
+          .map(([name, seats]) => [name, Object.values(seats)[0]])
+      );
+    }
+
+    function getPCReservation(feature) {
+      const properties = feature.properties || {};
+      const rawType = String(
+        properties.pc_type || properties.category || properties.RESERVATION ||
+        properties.Type || properties.type || ''
+      ).toUpperCase();
+      if (rawType.includes('SC')) return 'SC';
+      if (rawType.includes('ST')) return 'ST';
+      if (rawType.includes('GEN')) return 'GEN';
+
+      const name = properties.pc_name || properties.PC_NAME || properties.NAME || properties.name || '';
+      const stateName = properties.st_name || properties.ST_NAME || properties.STATE || properties.state || '';
+      const seatKey = `${normalizeStateKey(stateName)}|${normalizeConstituencyName(name)}`;
+      return appState.pcReservationBySeat[seatKey] ||
+        appState.pcReservationByName[normalizeConstituencyName(name)] ||
+        null;
+    }
+
+    function getCurrentMPForFeature(feature) {
+      const properties = feature.properties || {};
+      const name = properties.pc_name || properties.PC_NAME || properties.NAME || properties.name || '';
+      const stateName = properties.st_name || properties.ST_NAME || properties.STATE || properties.state || '';
+      const key = `${normalizeStateKey(stateName)}|${normalizeConstituencyName(name)}`;
+      return appState.currentMPBySeat[key] || null;
+    }
+
+    function getPCFeatureStyle(feature) {
+      const reservation = getPCReservation(feature);
+      const mp = getCurrentMPForFeature(feature);
+      const reservationColor = { GEN: '#2563eb', SC: '#7c3aed', ST: '#059669' }[reservation] || '#64748b';
+      return {
+        fillColor: mp ? partyColor(mp.party) : '#64748b',
+        color: reservationColor,
+        weight: 1.5,
+        dashArray: reservation === 'SC' ? '2 3' : reservation === 'ST' ? '7 3' : reservation ? null : '1 4',
+        opacity: 0.95,
+        fillOpacity: 0.62
+      };
+    }
+
+    async function queryStateRepresentatives(stateKey, mode, forceRefresh = false) {
+      const state = STATES_DATA[stateKey];
+      if (mode === 'mla') {
+        const positionId = await findAssemblyPositionId(state.name);
+        const query = `
+          SELECT ?person ?personLabel ?party ?partyLabel ?seatLabel WHERE {
+            ?person p:P39 ?term.
+            ?term ps:P39 wd:${positionId}; pq:P768 ?seat.
+            FILTER NOT EXISTS { ?term pq:P582 ?endDate. }
+            OPTIONAL { ?person wdt:P102 ?party. }
+            SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+          }
+          LIMIT 600
+        `;
+        return deduplicateRepresentativeRows(await fetchSparqlBindings(query));
+      }
+
+      const members = await loadCurrentMPs(forceRefresh);
+      return members
+        .filter((member) => normalizeStateKey(member.state) === stateKey)
+        .map(({ state: _state, ...member }) => member);
+    }
+
+    function renderStateRepresentativePanel(stateKey) {
+      const panel = document.getElementById('representativePanel');
+      if (!panel) return;
+      const mode = appState.representativeMode;
+      const state = STATES_DATA[stateKey];
+      const cache = appState.representativeCache[`${stateKey}:${mode}`];
+      const seatCount = mode === 'mp' ? state.lsSeats : state.mlaSeats;
+      const title = mode === 'mp' ? 'MPs · Lok Sabha' : 'MLAs · State Assembly';
+      const activeClass = 'bg-indigo-600 text-white';
+      const inactiveClass = 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+      const buttons = `
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="loadStateRepresentatives('${stateKey}', 'mp')" class="py-2 rounded-lg text-xs font-bold ${mode === 'mp' ? activeClass : inactiveClass}">MPs (${state.lsSeats})</button>
+          <button onclick="loadStateRepresentatives('${stateKey}', 'mla')" ${state.mlaSeats === 0 ? 'disabled' : ''} class="py-2 rounded-lg text-xs font-bold ${mode === 'mla' ? activeClass : inactiveClass} ${state.mlaSeats === 0 ? 'opacity-50 cursor-not-allowed' : ''}">MLAs (${state.mlaSeats})</button>
+        </div>`;
+
+      if (state.mlaSeats === 0 && mode === 'mla') {
+        panel.innerHTML = `${buttons}<p class="mt-3 text-xs text-slate-500">This Union Territory does not have a legislative assembly.</p>`;
+        return;
+      }
+      if (!cache || cache.loading) {
+        panel.innerHTML = `${buttons}<p class="mt-3 text-xs text-slate-500">${cache?.loading ? `Loading ${title} from Wikidata…` : `Fetching current ${title} records…`}</p>`;
+        return;
+      }
+      if (cache.error) {
+        panel.innerHTML = `${buttons}<p class="mt-3 text-xs text-rose-600 dark:text-rose-300">${escapeHTML(cache.error)}</p><p class="mt-1 text-[11px] text-slate-500">Use Refresh Data to retry. No static fallback is shown.</p>`;
+        return;
+      }
+
+      const partyCounts = cache.rows.reduce((counts, row) => {
+        counts[row.party] = (counts[row.party] || 0) + 1;
+        return counts;
+      }, {});
+      const parties = Object.entries(partyCounts).sort((a, b) => b[1] - a[1]);
+      const records = cache.rows.length
+        ? `<div class="space-y-2">${cache.rows.map((row) => `
+            <article class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900 dark:text-white">${row.personUrl ? `<a href="${row.personUrl}" target="_blank" rel="noopener" class="hover:underline">${escapeHTML(row.name)}</a>` : escapeHTML(row.name)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(row.seat)}</div>
+                </div>
+                <span class="shrink-0 rounded-md px-2 py-1 text-[10px] font-bold text-white" style="background:${partyColor(row.party)}">${escapeHTML(row.party)}</span>
+              </div>
+            </article>
+          `).join('')}</div>`
+        : `<p class="text-xs text-slate-600 dark:text-slate-300">No current ${mode.toUpperCase()} records were returned for this state. This does not mean the seats are vacant; Wikidata may be incomplete.</p>`;
+      const lastChecked = new Date(cache.updatedAt).toLocaleString();
+      const officialUrl = mode === 'mp' ? 'https://sansad.in/ls/members' : 'https://results.eci.gov.in/';
+      const sourceNote = mode === 'mp'
+        ? 'Current sitting-member records from the official Sansad member list.'
+        : 'Wikidata is community-maintained; assembly records may be incomplete or out of date.';
+
+      panel.innerHTML = `${buttons}
+        <div class="mt-3 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-slate-800 dark:text-slate-100">${title}</h3>
+            <span class="text-[10px] text-slate-500">${cache.rows.length} records / ${seatCount} seats</span>
+          </div>
+          ${parties.length ? `<div class="flex flex-wrap gap-1.5">${parties.map(([party, count]) => `
+            <span class="rounded-full px-2 py-1 text-[10px] font-bold text-white" style="background:${partyColor(party)}">${escapeHTML(party)} · ${count}</span>
+          `).join('')}</div>` : ''}
+          ${records}
+          <p class="text-[10px] text-slate-500">${sourceNote} Checked ${escapeHTML(lastChecked)}.${mode === 'mla' ? ' ECI results are an election archive, not a live assembly roster.' : ''}</p>
+          <a href="${officialUrl}" target="_blank" rel="noopener" class="block text-center rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-[11px] font-bold text-indigo-600 dark:text-indigo-300">Official ${mode === 'mp' ? 'Sansad member list' : 'ECI results archive'} source</a>
+        </div>`;
+    }
+
+    async function loadStateRepresentatives(stateKey, mode, forceRefresh = false) {
+      if (!STATES_DATA[stateKey] || !['mp', 'mla'].includes(mode)) return;
+      appState.representativeMode = mode;
+      const cacheKey = `${stateKey}:${mode}`;
+      const cache = appState.representativeCache[cacheKey];
+      if (cache && !forceRefresh) {
+        renderStateRepresentativePanel(stateKey);
+        return;
+      }
+
+      appState.representativeCache[cacheKey] = { loading: true, rows: [] };
+      if (appState.selectedStateKey === stateKey) renderStateRepresentativePanel(stateKey);
+      try {
+        const rows = await queryStateRepresentatives(stateKey, mode, forceRefresh);
+        appState.representativeCache[cacheKey] = { rows, updatedAt: Date.now() };
+        if (mode === 'mp' && appState.activeLayer === 'pc' && appState.pcLayer) {
+          appState.pcLayer.setStyle(getPCFeatureStyle);
+          updateLegendUI();
+        }
+        if (appState.selectedStateKey === stateKey && appState.representativeMode === mode) {
+          renderStateRepresentativePanel(stateKey);
+          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          document.getElementById('syncStatusBadge').innerHTML = `
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>${mode.toUpperCase()} records checked ${time} · ${mode === 'mp' ? 'Sansad' : 'Wikidata'}</span>
+          `;
+        }
+      } catch (err) {
+        console.error(`Failed to load ${mode.toUpperCase()} records for ${stateKey}:`, err);
+        appState.representativeCache[cacheKey] = {
+          rows: [],
+          error: err.message || 'Live records could not be loaded.',
+          updatedAt: Date.now()
+        };
+        if (appState.selectedStateKey === stateKey && appState.representativeMode === mode) {
+          renderStateRepresentativePanel(stateKey);
+          showToast(`Could not load ${mode.toUpperCase()} records for ${STATES_DATA[stateKey].name}.`, 'error');
+        }
+      }
+    }
+
+    async function fetchLiveMPFromSansad(pcName, stateKey) {
+      try {
+        const rows = await queryStateRepresentatives(stateKey, 'mp');
+        const target = normalizeConstituencyName(pcName);
+        const match = rows.find((row) => normalizeConstituencyName(row.seat) === target);
+        if (appState.selectedPC && appState.selectedPC.name === pcName && appState.selectedPC.stateKey === stateKey) {
           appState.selectedPC.mpLoading = false;
-          if (rows.length > 0) {
+          if (match) {
             appState.selectedPC.mpResult = {
-              name: rows[0].mpLabel?.value || 'Available on Sansad.in',
-              party: rows[0].partyLabel?.value || 'Member of Parliament (18th Lok Sabha)'
+              name: match.name,
+              party: match.party
             };
           } else {
             appState.selectedPC.mpResult = null;
@@ -975,10 +1374,12 @@
           renderDossier();
         }
       } catch (err) {
-        if (appState.selectedPC && appState.selectedPC.name === pcName) {
+        console.error(`Failed to load Sansad member record for ${pcName}:`, err);
+        if (appState.selectedPC && appState.selectedPC.name === pcName && appState.selectedPC.stateKey === stateKey) {
           appState.selectedPC.mpLoading = false;
           appState.selectedPC.mpResult = null;
           renderDossier();
+          showToast(`Could not load the current MP record for ${pcName} from Sansad.`, 'error');
         }
       }
     }
@@ -1008,30 +1409,33 @@
       const body = document.getElementById('legendBody');
 
       if (appState.activeLayer === 'states') {
-        title.textContent = 'Ruling Party Legend (Dec 2026)';
-        const items = [
-          { color: PARTY_COLORS.BJP.fill, label: 'BJP / NDA' },
-          { color: PARTY_COLORS.INC.fill, label: 'INC' },
-          { color: PARTY_COLORS.TVK.fill, label: 'TVK' },
-          { color: PARTY_COLORS.TDP.fill, label: 'TDP' },
-          { color: PARTY_COLORS.AAP.fill, label: 'AAP' },
-          { color: PARTY_COLORS.JMM.fill, label: 'JMM' },
-          { color: PARTY_COLORS.JKNC.fill, label: 'JKNC' },
-          { color: PARTY_COLORS.UT.fill, label: 'Union Admin' }
-        ];
-        body.innerHTML = items.map(i => `
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${i.color}"></span>
-            <span class="truncate">${i.label}</span>
-          </div>
-        `).join('');
-      } else if (appState.activeLayer === 'pc') {
-        title.textContent = 'Lok Sabha Seats (543)';
+        title.textContent = 'State Boundaries';
         body.innerHTML = `
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span><span>General (GEN)</span></div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span><span>Scheduled Caste (SC)</span></div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span><span>Scheduled Tribe (ST)</span></div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><span>Selected Seat</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span><span>State / UT</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span><span>Selected</span></div>
+        `;
+      } else if (appState.activeLayer === 'pc') {
+        title.textContent = `MP Parties (${appState.currentMPs?.length || 0})`;
+        const partyCounts = (appState.currentMPs || []).reduce((counts, mp) => {
+          counts[mp.party] = (counts[mp.party] || 0) + 1;
+          return counts;
+        }, {});
+        const parties = Object.entries(partyCounts).sort((a, b) => b[1] - a[1]);
+        body.innerHTML = `
+          <div class="col-span-2 text-[10px] font-bold uppercase tracking-wide text-slate-500">Fill = party · outline = reservation</div>
+          ${parties.map(([party, count]) => `
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${partyColor(party)}"></span>
+              <span class="truncate">${escapeHTML(party)} (${count})</span>
+            </div>
+          `).join('')}
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-slate-300 border-2 border-blue-600"></span><span>GEN</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-slate-300 border-2 border-violet-600 border-dotted"></span><span>SC</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-slate-300 border-2 border-emerald-600 border-dashed"></span><span>ST</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-slate-300 border-2 border-slate-500 border-dotted"></span><span>Reservation unavailable</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-amber-400 border border-amber-600"></span><span>Selected seat</span></div>
+          <div class="col-span-2 text-[10px] text-slate-500">Reservation data: <a href="${API_URLS.PC_RESERVATION_CSV}" target="_blank" rel="noopener" class="text-indigo-600 dark:text-indigo-300 underline">Datameet 2008 delimitation list</a>. Gray outlines mean no reliable match.</div>
+          ${parties.length ? '' : '<div class="col-span-2 text-slate-500">MP party data is unavailable.</div>'}
         `;
       } else {
         title.textContent = 'IAS / IPS District Control';
@@ -1051,6 +1455,7 @@
       if (appState.statesLayer) map.removeLayer(appState.statesLayer);
       if (appState.pcLayer) map.removeLayer(appState.pcLayer);
       if (appState.districtsLayer) map.removeLayer(appState.districtsLayer);
+      if (appState.statesOutlineLayer) map.removeLayer(appState.statesOutlineLayer);
 
       if (mode === 'states') {
         await loadStatesLayer();
@@ -1104,9 +1509,8 @@
       // 1. PARLIAMENTARY CONSTITUENCY DOSSIER (MP)
       if (appState.selectedPC) {
         const pc = appState.selectedPC;
-        const stInfo = STATES_DATA[pc.stateKey];
         const sansadUrl = `https://sansad.in/ls/members?search=${encodeURIComponent(pc.name)}`;
-        const mynetaUrl = `https://myneta.info/LokSabha2024/index.php?action=search&search=${encodeURIComponent(pc.name)}`;
+        const eciUrl = 'https://results.eci.gov.in/';
 
         container.innerHTML = `
           <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-md">
@@ -1118,14 +1522,14 @@
             <p class="text-xs text-blue-100 mt-0.5">${pc.state} ${pc.pcNo ? `• Seat #${pc.pcNo}` : ''}</p>
           </div>
 
-          <!-- Live Wikidata MP Card -->
+          <!-- Official Sansad MP Card -->
           <section class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                 Current Member of Parliament (MP)
               </span>
               <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-                Live Wikidata Query
+                Official Sansad live list
               </span>
             </div>
 
@@ -1135,7 +1539,7 @@
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                 </svg>
-                <span>Querying Wikidata SPARQL for ${pc.name} MP...</span>
+                <span>Checking Sansad for the current ${pc.name} MP...</span>
               </div>
             ` : pc.mpResult ? `
               <div>
@@ -1144,7 +1548,7 @@
               </div>
             ` : `
               <div class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Exact MP record for <strong>${pc.name}</strong> was not returned directly by Wikidata's public index. Use the official live verification portals below:
+                No current MP record for <strong>${escapeHTML(pc.name)}</strong> was returned by Sansad. This does not confirm the seat is vacant; verify the incumbent with the official source below.
               </div>
             `}
 
@@ -1153,15 +1557,15 @@
                 <span>Sansad.in Live</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
               </a>
-              <a href="${mynetaUrl}" target="_blank" rel="noopener" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-white transition">
-                <span>ECI / MyNeta</span>
+              <a href="${eciUrl}" target="_blank" rel="noopener" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-white transition">
+                <span>ECI Results Archive</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
               </a>
             </div>
           </section>
 
           <!-- Administrative Hierarchy -->
-          ${renderHierarchyCard(stInfo, pc.name, null)}
+          ${renderHierarchyCard(pc.name, null)}
         `;
         return;
       }
@@ -1169,7 +1573,6 @@
       // 2. DISTRICT ADMINISTRATIVE DOSSIER (IAS / IPS)
       if (appState.selectedDistrict) {
         const d = appState.selectedDistrict;
-        const stInfo = STATES_DATA[d.stateKey];
         const nicSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(`${d.name} district collector IAS official site:nic.in`)}`;
         const supremoUrl = `https://supremo.nic.in/`;
         const policeSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(`${d.name} SP OR "Commissioner of Police" IPS official`)}`;
@@ -1222,44 +1625,31 @@
             </div>
           </section>
 
-          ${renderHierarchyCard(stInfo, null, d.name)}
+          ${renderHierarchyCard(null, d.name)}
         `;
         return;
       }
 
-      // 3. STATE / CM DOSSIER
+      // 3. STATE / REPRESENTATIVES DOSSIER
       if (appState.selectedStateKey && STATES_DATA[appState.selectedStateKey]) {
         const st = STATES_DATA[appState.selectedStateKey];
-        const pColor = PARTY_COLORS[st.party] || PARTY_COLORS.UT;
 
         container.innerHTML = `
-          <div class="p-4 rounded-2xl text-white shadow-md" style="background: linear-gradient(135deg, ${pColor.fill}, ${pColor.stroke});">
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-700 to-indigo-800 text-white shadow-md">
             <div class="flex items-center justify-between mb-1">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-black/20">${st.type}</span>
               <span class="text-xs font-semibold opacity-95">Capital: ${st.capital}</span>
             </div>
-            <h2 class="text-2xl font-extrabold tracking-tight">${st.name}</h2>
+            <h2 class="text-2xl font-extrabold tracking-tight">${escapeHTML(st.name)}</h2>
             <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-white/20 text-xs">
               <div><div class="opacity-80 text-[10px] uppercase">Lok Sabha</div><div class="font-extrabold text-sm">${st.lsSeats} Seats</div></div>
               <div><div class="opacity-80 text-[10px] uppercase">Vidhan Sabha</div><div class="font-extrabold text-sm">${st.mlaSeats > 0 ? st.mlaSeats + ' Seats' : 'No Assembly'}</div></div>
             </div>
           </div>
 
-          <!-- Incumbent Leader Card -->
-          <section class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">${st.role}</span>
-              <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${pColor.badge}">${st.party}</span>
-            </div>
-            <div class="text-lg font-extrabold text-slate-900 dark:text-white">${st.leader}</div>
-            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">
-              In office since: <strong class="text-slate-700 dark:text-slate-200">${st.since}</strong>
-            </div>
-            ${st.wikidataLeader ? `
-              <div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                Wikidata Live Record: ${st.wikidataLeader}
-              </div>
-            ` : ''}
+          <section class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Elected representatives by party</h3>
+            <div id="representativePanel"></div>
           </section>
 
           <!-- Action Buttons: Load Exact District Polygons or MP Layer -->
@@ -1279,8 +1669,9 @@
             </button>
           </section>
 
-          ${renderHierarchyCard(st, null, null)}
+          ${renderHierarchyCard(null, null)}
         `;
+        renderStateRepresentativePanel(appState.selectedStateKey);
         return;
       }
 
@@ -1288,11 +1679,11 @@
       container.innerHTML = `
         <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-md">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
-            Union of India • Dec 2026
+            Union of India
           </span>
           <h2 class="text-xl font-extrabold tracking-tight mt-1.5">Republic of India</h2>
           <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-            Click any exact State polygon, switch to the 543 Lok Sabha seats, or load State District boundaries for IAS/IPS administrative control.
+            Select a state to load current MPs from Sansad or reported MLAs from Wikidata, with party breakdowns. MLA records may be incomplete.
           </p>
           <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-white/15 text-center">
             <div class="bg-white/10 rounded-xl p-2"><div class="text-[10px] text-slate-300">States / UTs</div><div class="text-sm font-extrabold">28 / 8</div></div>
@@ -1301,61 +1692,39 @@
           </div>
         </div>
 
-        <!-- Union Executive -->
-        <section class="p-4 rounded-2xl bg-orange-50/70 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800/50 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold uppercase text-orange-700 dark:text-orange-400">Prime Minister of India</span>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-500 text-white">${UNION_EXECUTIVE.party}</span>
-          </div>
-          <div class="text-lg font-extrabold text-slate-900 dark:text-white">${UNION_EXECUTIVE.pm}</div>
-          <div class="text-xs text-slate-600 dark:text-slate-400">${UNION_EXECUTIVE.term} • President: ${UNION_EXECUTIVE.president}</div>
-        </section>
-
-        <!-- Complete 2026 States Directory -->
+        <!-- States Directory -->
         <section class="space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              All 28 States &amp; 8 UTs (Dec 2026)
+              States &amp; Union Territories
             </h3>
             <span class="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">Click to Zoom</span>
           </div>
           <div class="space-y-1.5">
-            ${Object.entries(STATES_DATA).map(([key, st]) => {
-              const pColor = PARTY_COLORS[st.party] || PARTY_COLORS.UT;
-              return `
+            ${Object.entries(STATES_DATA).map(([key, st]) => `
                 <button
                   onclick="selectStateFeature('${key}')"
                   class="w-full text-left p-2.5 rounded-xl bg-white dark:bg-slate-800/60 hover:bg-indigo-50/70 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 transition flex items-center justify-between gap-2"
                 >
                   <div class="min-w-0">
                     <div class="text-xs font-bold text-slate-900 dark:text-white truncate">${st.name}</div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${st.leader}</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${st.lsSeats} Lok Sabha seats · ${st.mlaSeats ? `${st.mlaSeats} Assembly seats` : 'No Assembly'}</div>
                   </div>
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md shrink-0 ${pColor.badge}">${st.party}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md shrink-0 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">${st.type}</span>
                 </button>
-              `;
-            }).join('')}
+            `).join('')}
           </div>
         </section>
       `;
     }
 
-    function renderHierarchyCard(stInfo, pcName, distName) {
+    function renderHierarchyCard(pcName, distName) {
       return `
         <section class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2">
           <h4 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Governance Chain of Command
           </h4>
           <div class="space-y-1.5 text-xs">
-            <div class="flex items-center justify-between py-1 border-b border-slate-200/70 dark:border-slate-700/60">
-              <span class="text-slate-500 dark:text-slate-400">Union (PM)</span>
-              <span class="font-bold text-slate-900 dark:text-white">${UNION_EXECUTIVE.pm} (BJP)</span>
-            </div>
-            ${stInfo ? `
-            <div class="flex items-center justify-between py-1 border-b border-slate-200/70 dark:border-slate-700/60">
-              <span class="text-slate-500 dark:text-slate-400">State (${stInfo.role})</span>
-              <span class="font-bold text-slate-900 dark:text-white">${stInfo.leader} (${stInfo.party})</span>
-            </div>` : ''}
             <div class="flex items-center justify-between py-1 border-b border-slate-200/70 dark:border-slate-700/60">
               <span class="text-slate-500 dark:text-slate-400">Parliament (MP)</span>
               <span class="font-semibold text-blue-600 dark:text-blue-400">${pcName || 'Use MP Layer (543)'}</span>
@@ -1371,7 +1740,7 @@
 
     /**
      * =========================================================================
-     * 11. LIVE SEARCH (States, CMs, Parties, Loaded PCs & Districts)
+     * 11. LIVE SEARCH (States, Loaded PCs & Districts)
      * =========================================================================
      */
     const searchInput = document.getElementById('searchInput');
@@ -1388,15 +1757,15 @@
 
       const matches = [];
 
-      // 1. Search States, CMs, Parties
+      // 1. Search States
       Object.entries(STATES_DATA).forEach(([key, st]) => {
-        const hay = `${st.name} ${st.leader} ${st.party} ${st.capital}`.toLowerCase();
+        const hay = `${st.name} ${st.capital}`.toLowerCase();
         if (hay.includes(q)) {
           matches.push({
-            type: 'State / CM',
-            badge: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
+            type: 'State / UT',
+            badge: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
             title: st.name,
-            subtitle: `${st.leader} (${st.party})`,
+            subtitle: `${st.lsSeats} Lok Sabha seats · ${st.mlaSeats} Assembly seats`,
             action: () => {
               if (appState.activeLayer !== 'states') switchLayer('states').then(() => selectStateFeature(key));
               else selectStateFeature(key);
